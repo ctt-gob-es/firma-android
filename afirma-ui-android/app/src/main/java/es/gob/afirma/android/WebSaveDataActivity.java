@@ -31,6 +31,8 @@ import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.security.GeneralSecurityException;
 
+import javax.xml.parsers.ParserConfigurationException;
+
 import es.gob.afirma.R;
 import es.gob.afirma.android.crypto.AndroidHttpManager;
 import es.gob.afirma.android.errors.AppErrorCode;
@@ -43,6 +45,7 @@ import es.gob.afirma.ciphers.ServerCipher;
 import es.gob.afirma.ciphers.ServerCipherFactory;
 import es.gob.afirma.core.ErrorCode;
 import es.gob.afirma.core.misc.MimeHelper;
+import es.gob.afirma.core.misc.SecureXmlBuilder;
 import es.gob.afirma.core.misc.http.UrlHttpManagerFactory;
 import es.gob.afirma.core.misc.protocol.ParameterException;
 import es.gob.afirma.core.misc.protocol.ProtocolInvocationUriParser;
@@ -117,7 +120,6 @@ public final class WebSaveDataActivity extends FragmentActivity
 
 	void executeSaveData() {
 
-		// Comprobamos si se indico un nombre de fichero en la peticion
 		try {
 			this.parameters = ProtocolInvocationUriParser.getParametersToSave(getIntent().getDataString(), true);
 		}
@@ -238,9 +240,9 @@ public final class WebSaveDataActivity extends FragmentActivity
 					outputStream.close();
 
 				} catch (final IOException e) {
-					showErrorMessage(AppErrorCode.Internal.SAVING_DATA_OP);
-					sendError(ErrorManager.ERROR_SAVING_DATA, AppErrorCode.Internal.SAVING_DATA_OP);
 					Logger.e(ES_GOB_AFIRMA, AppErrorCode.Internal.SAVING_DATA_OP.toString(), e); //$NON-NLS-1$
+					showErrorMessage(AppErrorCode.Internal.SAVING_DATA_OP);
+					launchError(ErrorManager.ERROR_SAVING_DATA, true, AppErrorCode.Internal.SAVING_DATA_OP);
 					return;
 				}
 				sendData("OK", true);
@@ -249,7 +251,7 @@ public final class WebSaveDataActivity extends FragmentActivity
 		}
 
 		// Si no se mando a guardar, se aborta la operacion
-		sendError(ErrorManager.ERROR_CANCELLED_OPERATION, ErrorCode.Functional.CANCELLED_OPERATION);
+		launchError(ErrorManager.ERROR_CANCELLED_OPERATION, false, ErrorCode.Functional.CANCELLED_OPERATION);
 	}
 
 	private String getFilename() {
@@ -281,7 +283,7 @@ public final class WebSaveDataActivity extends FragmentActivity
 		return ext;
 	}
 
-	private void sendError(String errorId, ErrorCode errorCode) {
+	private void launchError(String errorId, boolean critical, ErrorCode errorCode) {
 
 		String errorData = ErrorManager.genError(errorId, errorCode);
 		String msgEncoded;
@@ -291,7 +293,7 @@ public final class WebSaveDataActivity extends FragmentActivity
 		catch (UnsupportedEncodingException e) {
 			msgEncoded = URLEncoder.encode(errorData);
 		}
-		sendData(msgEncoded, false);
+		sendData(msgEncoded, critical);
 	}
 
 	@Override
@@ -308,23 +310,32 @@ public final class WebSaveDataActivity extends FragmentActivity
 		catch (final IOException e) {
 			Logger.e(ES_GOB_AFIRMA, AppErrorCode.Request.REQUEST_PARAM_NOT_VALID + " - Los datos proporcionados no est&aacute;n correctamente codificados en base 64", e); //$NON-NLS-1$
 			showErrorMessage(AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
-			sendError(ErrorManager.ERROR_BAD_PARAMETERS, AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
+			launchError(ErrorManager.ERROR_BAD_PARAMETERS, true, AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
 			return;
 		}
 		catch (final GeneralSecurityException e) {
 			Logger.e(ES_GOB_AFIRMA, AppErrorCode.Request.REQUEST_PARAM_NOT_VALID + " - Error al descifrar los datos recuperados del servidor para la firma", e); //$NON-NLS-1$
 			showErrorMessage(AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
-			sendError(ErrorManager.ERROR_BAD_PARAMETERS, AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
+			launchError(ErrorManager.ERROR_BAD_PARAMETERS, true, AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
 			return;
 		}
 		catch (final Throwable e) {
 			Logger.e(ES_GOB_AFIRMA, AppErrorCode.Request.REQUEST_PARAM_NOT_VALID + " - Los datos recuperados no son un base64 valido", e); //$NON-NLS-1$
 			showErrorMessage(AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
-			sendError(ErrorManager.ERROR_BAD_PARAMETERS, AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
+			launchError(ErrorManager.ERROR_BAD_PARAMETERS, true, AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
 			return;
 		}
 
 		Logger.i(ES_GOB_AFIRMA, "Se han descifrado los datos y se inicia su analisis:\n" + new String(decipheredData)); //$NON-NLS-1$
+
+		// Establecemos la implementacion segura de carga de XML
+		try {
+			SecureXmlBuilder.setDocumentBuilderFactoryImplementation(SecurityConfig.XML_DOCUMENTBUILDER_CLASSNAME, WebSignActivity.class.getClassLoader());
+		} catch (ParserConfigurationException e) {
+			showErrorMessage(AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
+			launchError(ErrorManager.ERROR_COMMUNICATING_WITH_WEB, true, AppErrorCode.Internal.SECURE_XML_BUILDER_NOT_FOUND);
+			return;
+		}
 
 		try {
 			this.parameters = ProtocolInvocationUriParser.getParametersToSave(decipheredData, true);
@@ -332,13 +343,13 @@ public final class WebSaveDataActivity extends FragmentActivity
 		catch (final ParameterException e) {
 			Logger.e(ES_GOB_AFIRMA, AppErrorCode.Request.REQUEST_PARAM_NOT_VALID + " - Error en los parametros XML de configuracion de firma: " + e, e); //$NON-NLS-1$
 			showErrorMessage(AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
-			sendError(ErrorManager.ERROR_BAD_PARAMETERS, AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
+			launchError(ErrorManager.ERROR_BAD_PARAMETERS, true, AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
 			return;
 		}
 		catch (final Throwable e) {
 			Logger.e(ES_GOB_AFIRMA, AppErrorCode.Request.REQUEST_PARAM_NOT_VALID + " - Error desconocido al analizar los datos descargados desde el servidor", e); //$NON-NLS-1$
 			showErrorMessage(AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
-			sendError(ErrorManager.ERROR_BAD_PARAMETERS, AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
+			launchError(ErrorManager.ERROR_BAD_PARAMETERS, true, AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
 			return;
 		}
 
@@ -350,7 +361,7 @@ public final class WebSaveDataActivity extends FragmentActivity
 	public void onDownloadingDataError(String msg, Throwable t) {
 		Logger.e(ES_GOB_AFIRMA, AppErrorCode.Communication.COMMUNICATION_WITH_SERVICE + " - " + msg, t); //$NON-NLS-1$
 		showErrorMessage(AppErrorCode.Communication.COMMUNICATION_WITH_SERVICE );
-		sendError(ErrorManager.ERROR_COMMUNICATING_WITH_WEB, AppErrorCode.Communication.COMMUNICATION_WITH_SERVICE);
+		launchError(ErrorManager.ERROR_COMMUNICATING_WITH_WEB, true, AppErrorCode.Communication.COMMUNICATION_WITH_SERVICE);
 	}
 
 	/** Env&iacute;a los datos indicado a un servlet. En caso de error, cierra la aplicaci&oacute;n.

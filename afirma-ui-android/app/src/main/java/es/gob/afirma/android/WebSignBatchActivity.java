@@ -31,6 +31,8 @@ import java.security.cert.CertificateEncodingException;
 import java.util.HashMap;
 import java.util.Map;
 
+import javax.xml.parsers.ParserConfigurationException;
+
 import es.gob.afirma.R;
 import es.gob.afirma.android.batch.SignBatchFragmentActivity;
 import es.gob.afirma.android.crypto.AndroidHttpManager;
@@ -53,6 +55,7 @@ import es.gob.afirma.core.AOUnsupportedSignFormatException;
 import es.gob.afirma.core.ErrorCode;
 import es.gob.afirma.core.SignaturePolicyIncompatibilityException;
 import es.gob.afirma.core.misc.Base64;
+import es.gob.afirma.core.misc.SecureXmlBuilder;
 import es.gob.afirma.core.misc.http.HttpError;
 import es.gob.afirma.core.misc.http.UrlHttpManagerFactory;
 import es.gob.afirma.core.misc.protocol.ParameterException;
@@ -214,6 +217,17 @@ public final class WebSignBatchActivity extends SignBatchFragmentActivity
 			Logger.e(ES_GOB_AFIRMA, AppErrorCode.Request.REQUEST_PARAM_NOT_VALID + " - Error desconocido durante el descifrado de los datos", e); //$NON-NLS-1$
 			showErrorMessage(AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
 			launchError(ErrorManager.ERROR_BAD_PARAMETERS, true, AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
+			return;
+		}
+
+		Logger.i(ES_GOB_AFIRMA, "Se han descifrado los datos y se inicia su analisis:"); //$NON-NLS-1$
+
+		// Establecemos la implementacion segura de carga de XML
+		try {
+			SecureXmlBuilder.setDocumentBuilderFactoryImplementation(SecurityConfig.XML_DOCUMENTBUILDER_CLASSNAME, WebSignActivity.class.getClassLoader());
+		} catch (ParserConfigurationException e) {
+			showErrorMessage(AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
+			launchError(ErrorManager.ERROR_COMMUNICATING_WITH_WEB, true, AppErrorCode.Internal.SECURE_XML_BUILDER_NOT_FOUND);
 			return;
 		}
 

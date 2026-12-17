@@ -28,6 +28,8 @@ import java.security.GeneralSecurityException;
 import java.security.KeyStore;
 import java.security.cert.Certificate;
 
+import javax.xml.parsers.ParserConfigurationException;
+
 import es.gob.afirma.R;
 import es.gob.afirma.android.crypto.AndroidHttpManager;
 import es.gob.afirma.android.crypto.KeyStoreManagerListener;
@@ -46,6 +48,7 @@ import es.gob.afirma.ciphers.ServerCipherFactory;
 import es.gob.afirma.core.AOCancelledOperationException;
 import es.gob.afirma.core.ErrorCode;
 import es.gob.afirma.core.misc.Base64;
+import es.gob.afirma.core.misc.SecureXmlBuilder;
 import es.gob.afirma.core.misc.http.UrlHttpManagerFactory;
 import es.gob.afirma.core.misc.protocol.ParameterException;
 import es.gob.afirma.core.misc.protocol.ProtocolInvocationUriParser;
@@ -396,6 +399,15 @@ public final class WebSelectCertificateActivity extends LoadKeyStoreFragmentActi
         }
 
         Logger.i(ES_GOB_AFIRMA, "Se han descifrado los datos y se inicia su analisis:\n" + new String(decipheredData)); //$NON-NLS-1$
+
+		// Establecemos la implementacion segura de carga de XML
+		try {
+			SecureXmlBuilder.setDocumentBuilderFactoryImplementation(SecurityConfig.XML_DOCUMENTBUILDER_CLASSNAME, WebSignActivity.class.getClassLoader());
+		} catch (ParserConfigurationException e) {
+			showErrorMessage(AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
+			launchError(ErrorManager.ERROR_COMMUNICATING_WITH_WEB, true, AppErrorCode.Internal.SECURE_XML_BUILDER_NOT_FOUND);
+			return;
+		}
 
         try {
             this.parameters = ProtocolInvocationUriParser.getParametersToSelectCert(decipheredData, true);

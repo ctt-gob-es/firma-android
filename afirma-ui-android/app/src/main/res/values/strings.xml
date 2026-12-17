@@ -13,7 +13,7 @@
     <string name="request_cert">Solicitar certificado</string>
     <string name="appsDialogTitle">Listado de autoridades soportadas</string>
     <string name="appsDialogMessage">Seleccione la autoridad de certificaci\u00F3n a la que desee solicitar su certificado.</string>
-    <string name="disclaimer">2025 Gobierno de Espa\u00F1a</string>
+    <string name="disclaimer">2026 Gobierno de Espa\u00F1a</string>
     <string name="privacy_policy">Pol\u00EDtica de privacidad</string>
     <string name="privacy_policy_url">https://administracion.gob.es/pag_Home/politicaDePrivacidad.html</string>
     <string name="accessibility_statement">Declaraci\u00F3n de accesibilidad</string>
@@ -153,7 +153,7 @@
     <string name="response_2">Autofirma App carece a\u00fan de ciertas funcionalidades que s\u00ed est\u00e1n presentes en versiones para otros sistemas operativos. Futuras actualizaciones de la app solventar\u00e1n estas carencias. Mientras tanto, utilice un PC con Autofirma instalado para completar el tr\u00e1mite web y notifique el problema al responsable del tr\u00e1mite si lo considera preciso.</string>
     <string name="question_3">\u00bfCorren peligro mis certificados si pierdo el dispositivo?</string>
     <string name="response_3">Los certificados se almacenan en su dispositivo con un potente cifrado, pero como cualquier sistema criptogr\u00E1fico, en el momento que este est\u00E1 fuera del control de propietario corre el riesgo de ser comprometido. Si pierde el dispositivo debe contactar lo antes posible con su proveedor de servicios de certificaci\u00F3n para revocar de inmediato los certificados que este conten\u00EDa.</string>
-    <string name="version_desc_p1">“Autofirma App” v.%s 2025 Gobierno de Espa\u00F1a</string>
+    <string name="version_desc_p1">“Autofirma App” v.%s 2026 Gobierno de Espa\u00F1a</string>
     <string name="version_desc_p2">Autofirma App es Software Libre; puedes redistribuirlo y/o modificarlo bajo los t\u00E9rminos de la siguiente licencia: “European Software License 1.1”, Cuyo texto completo puede consultarse en la siguiente p\u00E1gina Web:</string>
     <string name="version_desc_p3">El c\u00F3digo fuente de este programa, as\u00ED como del resto de los componentes del proyecto se pueden descargar libremente desde: </string>
     <string name="version_desc_p4">El proyecto Autofirma App es un proyecto colaborativo, si desea participar en \u00E9l, no dude en unirse a la comunidad, accesible desde la siguiente p\u00E1gina Web:</string>

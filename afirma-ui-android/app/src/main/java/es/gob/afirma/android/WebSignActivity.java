@@ -33,6 +33,7 @@ import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -65,6 +66,7 @@ import es.gob.afirma.core.AOControlledException;
 import es.gob.afirma.core.AOUnsupportedSignFormatException;
 import es.gob.afirma.core.ErrorCode;
 import es.gob.afirma.core.SignaturePolicyIncompatibilityException;
+import es.gob.afirma.core.misc.SecureXmlBuilder;
 import es.gob.afirma.core.misc.http.UrlHttpManagerFactory;
 import es.gob.afirma.core.misc.protocol.ParameterException;
 import es.gob.afirma.core.misc.protocol.ProtocolInvocationUriParser;
@@ -77,6 +79,11 @@ import static es.gob.afirma.signers.pades.common.PdfExtraParams.HEADLESS;
 import static es.gob.afirma.signers.pades.common.PdfExtraParams.VISIBLE_SIGNATURE;
 import static es.gob.afirma.signers.pades.common.PdfExtraParams.VISIBLE_SIGNATURE_VALUE_OPTIONAL;
 import static es.gob.afirma.signers.pades.common.PdfExtraParams.VISIBLE_SIGNATURE_VALUE_WANT;
+
+import org.w3c.dom.Document;
+
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.ParserConfigurationException;
 
 /** Actividad dedicada a la firma de los datos recibidos en la entrada mediante un certificado
  * del almac&eacute;n central seleccionado por el usuario. */
@@ -543,25 +550,38 @@ public final class WebSignActivity extends SignFragmentActivity implements Downl
         catch (final IOException e) {
             Logger.e(ES_GOB_AFIRMA, AppErrorCode.Request.REQUEST_PARAM_NOT_VALID + " - Los datos proporcionados no est&aacute;n correctamente codificados en base 64", e); //$NON-NLS-1$
             showErrorMessage(AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
+			launchError(ErrorManager.ERROR_DECIPHERING, true, AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
             return;
         }
         catch (final GeneralSecurityException e) {
             Logger.e(ES_GOB_AFIRMA, AppErrorCode.Request.REQUEST_PARAM_NOT_VALID  + " - Error al descifrar los datos recuperados del servidor para la firma", e); //$NON-NLS-1$
             showErrorMessage(AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
+			launchError(ErrorManager.ERROR_DECIPHERING, true, AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
             return;
         }
         catch (final IllegalArgumentException e) {
             Logger.e(ES_GOB_AFIRMA, AppErrorCode.Request.REQUEST_PARAM_NOT_VALID  + " - Los datos recuperados no son un base64 valido", e); //$NON-NLS-1$
             showErrorMessage(AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
+			launchError(ErrorManager.ERROR_DECIPHERING, true, AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
             return;
         }
         catch (final Throwable e) {
             Logger.e(ES_GOB_AFIRMA, AppErrorCode.Request.REQUEST_PARAM_NOT_VALID  + " - Error desconocido durante el descifrado de los datos", e); //$NON-NLS-1$
             showErrorMessage(AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
+			launchError(ErrorManager.ERROR_DECIPHERING, true, AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
             return;
         }
 
-        Logger.i(ES_GOB_AFIRMA, "Se han descifrado los datos y se inicia su analisis:\n" + new String(decipheredData)); //$NON-NLS-1$
+		Logger.i(ES_GOB_AFIRMA, "Se han descifrado los datos y se inicia su analisis:\n" + new String(decipheredData)); //$NON-NLS-1$
+
+		// Establecemos la implementacion segura de carga de XML
+		try {
+			SecureXmlBuilder.setDocumentBuilderFactoryImplementation(SecurityConfig.XML_DOCUMENTBUILDER_CLASSNAME, WebSignActivity.class.getClassLoader());
+		} catch (ParserConfigurationException e) {
+			showErrorMessage(AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
+			launchError(ErrorManager.ERROR_COMMUNICATING_WITH_WEB, true, AppErrorCode.Internal.SECURE_XML_BUILDER_NOT_FOUND);
+			return;
+		}
 
         try {
             this.parameters = ProtocolInvocationUriParser.getParametersToSign(decipheredData, true);
@@ -569,11 +589,13 @@ public final class WebSignActivity extends SignFragmentActivity implements Downl
         catch (final ParameterException e) {
             Logger.e(ES_GOB_AFIRMA, AppErrorCode.Request.REQUEST_PARAM_NOT_VALID  + " - Error en los parametros XML de configuracion de firma: " + e, e); //$NON-NLS-1$
             showErrorMessage(AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
+			launchError(ErrorManager.ERROR_BAD_XML, true, AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
             return;
         }
         catch (final Throwable e) {
             Logger.e(ES_GOB_AFIRMA, AppErrorCode.Request.REQUEST_PARAM_NOT_VALID  + " - Error desconocido al analizar los datos descargados desde el servidor", e); //$NON-NLS-1$
             showErrorMessage(AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
+			launchError(ErrorManager.ERROR_BAD_XML, true, AppErrorCode.Request.REQUEST_PARAM_NOT_VALID);
             return;
         }
 
@@ -610,6 +632,7 @@ public final class WebSignActivity extends SignFragmentActivity implements Downl
 				// Se introduce este error por si llegara alguno no controlado
 				Logger.e(ES_GOB_AFIRMA, AppErrorCode.Internal.GENERAL_ERROR.toString(), e); //$NON-NLS-1$
                 showErrorMessage(AppErrorCode.Internal.GENERAL_ERROR);
+				launchError(ErrorManager.ERROR_SIGNING, true, AppErrorCode.Internal.GENERAL_ERROR);
             }
         }
 	}
@@ -662,7 +685,7 @@ public final class WebSignActivity extends SignFragmentActivity implements Downl
 
 		String signType = SIGN_TYPE_WEB;
 
-		// Devolvemos el error diractamente o a traves del servidor intermedio segun si se nos
+		// Devolvemos el resultado directamente o a traves del servidor intermedio segun si se nos
 		// llamo desde una App o no
 		if (getIntent().getAction() != null && getIntent().getAction().equals(INTENT_ENTRY_ACTION)){
 			Logger.i(ES_GOB_AFIRMA, "Devolvemos datos a la app solicitante"); //$NON-NLS-1$
@@ -784,8 +807,9 @@ public final class WebSignActivity extends SignFragmentActivity implements Downl
 					}
 				}
 				catch (final OutOfMemoryError e) {
-					showErrorMessage(AppErrorCode.Internal.FILE_READ_OUT_OF_MEMORY);
 					Logger.e(ES_GOB_AFIRMA, AppErrorCode.Internal.FILE_READ_OUT_OF_MEMORY.toString(), e);  //$NON-NLS-1$
+					showErrorMessage(AppErrorCode.Internal.FILE_READ_OUT_OF_MEMORY);
+					launchError(ErrorManager.ERROR_INVALID_DATA, true, AppErrorCode.Internal.FILE_READ_OUT_OF_MEMORY);
 					return;
 				}
 				catch (final IOException e) {
@@ -803,6 +827,7 @@ public final class WebSignActivity extends SignFragmentActivity implements Downl
 							? getString(R.string.error_loading_selected_file) + this.fileName
 							: getString(R.string.error_loading_selected_undefined_file);
 					showErrorMessageOnToast(msg);
+					launchError(ErrorManager.ERROR_INVALID_DATA, true, ErrorCode.Internal.LOADING_LOCAL_FILE_ERROR);
 					return;
 				}
 
@@ -815,6 +840,7 @@ public final class WebSignActivity extends SignFragmentActivity implements Downl
 					// Se introduce este error por si llegara alguno no controlado
 					Logger.e(ES_GOB_AFIRMA, AppErrorCode.Internal.GENERAL_ERROR.toString(), e); //$NON-NLS-1$
 					showErrorMessageOnToast(ErrorMapper.getErrorMsgFormatted(this, AppErrorCode.Internal.GENERAL_ERROR));
+					launchError(ErrorManager.ERROR_SIGNING, true, AppErrorCode.Internal.GENERAL_ERROR);
 					return;
 				}
 			}

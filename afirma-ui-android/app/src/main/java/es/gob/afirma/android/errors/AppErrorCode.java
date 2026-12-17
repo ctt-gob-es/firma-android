@@ -24,6 +24,7 @@ public class AppErrorCode {
         public static final ErrorCode SAVING_DATA_OP							= new ErrorCode("200305", "Error general durante la operacion de guardado de datos"); //$NON-NLS-1$ //$NON-NLS-2$
 
         public static final ErrorCode DOMAIN_FORMAT_INCORRECT				    = new ErrorCode("200700", "El dominio tiene un formato incorrecto"); //$NON-NLS-1$ //$NON-NLS-2$
+        public static final ErrorCode SECURE_XML_BUILDER_NOT_FOUND			    = new ErrorCode("200703", "No se puede construir un parser XML seguro"); //$NON-NLS-1$ //$NON-NLS-2$
 
     }
 

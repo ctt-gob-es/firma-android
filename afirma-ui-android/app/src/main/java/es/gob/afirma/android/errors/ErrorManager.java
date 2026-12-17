@@ -50,7 +50,7 @@ public final class ErrorManager {
 	public static final String ERROR_MSC_PIN					 = "ERR-24"; //$NON-NLS-1$
 	public static final String ERROR_SELECTING_CERTIFICATE		 = "ERR-25"; //$NON-NLS-1$
 	public static final String ERROR_SAVING_DATA			 = "ERR-26"; //$NON-NLS-1$
-
+	public static final String ERROR_DECIPHERING			         = "ERR-27"; //$NON-NLS-1$
 
 	private static final Dictionary<String, String> ERRORS = new Hashtable<>();
 	static {
@@ -79,6 +79,7 @@ public final class ErrorManager {
 		ERRORS.put(ERROR_MSC_PIN, "Error en la firma. Compruebe que el PIN de su dispositivo criptografico es correcto. Varios intentos incorrectos pueden bloquearlo."); //$NON-NLS-1$
 		ERRORS.put(ERROR_SELECTING_CERTIFICATE, "Ocurrio un error en la seleccion del certificado"); //$NON-NLS-1$
 		ERRORS.put(ERROR_SAVING_DATA, "Error al guardar los datos en el dispositivo"); //$NON-NLS-1$
+		ERRORS.put(ERROR_DECIPHERING, "Error durante el proceso de descifrado de los datos"); //$NON-NLS-1$
 	}
 
 	private ErrorManager() {

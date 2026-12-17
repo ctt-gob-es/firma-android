@@ -1,6 +1,6 @@
 
 plugins {
-    id "org.sonarqube" version "7.0.1.6134"
+    id "org.sonarqube" version "7.6.0.18749"
 }
 
 apply plugin: 'com.android.application'
@@ -14,14 +14,14 @@ android {
         checkReleaseBuilds = false
     }
     namespace = 'es.gob.afirma'
-    compileSdk = 36
+    compileSdk = 37
     defaultConfig {
         applicationId "es.gob.afirma"
         minSdkVersion 26
         targetSdkVersion 36
         multiDexEnabled = true
-        versionCode 33
-        versionName "1.10.1"
+        versionCode 32
+        versionName "1.10"
     }
     buildTypes {
         release {
@@ -38,6 +38,7 @@ android {
         resources {
             pickFirsts += ['ACRAIZ-SHA2.crt']
             excludes += "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
+            excludes += "META-INF/LICENSE.md"
         }
     }
 
@@ -58,7 +59,7 @@ dependencies {
 
     implementation project(':pdfium')
 
-	implementation 'com.google.android.material:material:1.13.0'
+	implementation 'com.google.android.material:material:1.14.0'
 
     implementation ('es.gob.afirma.jmulticard:jmulticard-android:2.1') {
         exclude(module: 'support-v4')
@@ -83,7 +84,7 @@ dependencies {
     implementation 'es.gob.afirma:afirma-crypto-core-pkcs7:1.10'
     implementation 'es.gob.afirma:afirma-crypto-core-pkcs7-tsp:1.10'
     implementation 'es.gob.afirma:afirma-crypto-cipher2:1.10'
-    implementation 'com.google.code.gson:gson:2.13.2'
+    implementation 'com.google.code.gson:gson:2.15.0'
 
     // Agregamos la dependencia necesaria para la previsualizacion de PDFs,
     // pero excluimos "pdfium-android" de la cual depende por contener
@@ -94,16 +95,19 @@ dependencies {
         exclude(group: 'com.github.mhiew', module: "pdfium-android")
     }
 
+    // Implementacion de DocumentBuilderFactory para la carga segura de XML
+    implementation 'xerces:xercesImpl:2.12.2'
+
     // Java language implementation
-    implementation "androidx.fragment:fragment:1.8.9"
+    implementation "androidx.fragment:fragment:1.9.1"
 
 
     // Restricciones para evitar clases duplicadas debido a dependencias
     constraints {
-        implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.2.0") {
+        implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.2.10") {
             because("kotlin-stdlib-jdk7 is now a part of kotlin-stdlib")
         }
-        implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.0") {
+        implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.10") {
             because("kotlin-stdlib-jdk8 is now a part of kotlin-stdlib")
         }
     }
