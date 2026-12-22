@@ -205,11 +205,6 @@ public class ConditionsActivity extends AppCompatActivity {
     }
 
     @Override
-    public void onBackPressed() {
-        // No hace nada
-    }
-
-    @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         CheckBox readAndAcceptPrivacyChk = this.findViewById(R.id.readAndAcceptPrivacyChk);

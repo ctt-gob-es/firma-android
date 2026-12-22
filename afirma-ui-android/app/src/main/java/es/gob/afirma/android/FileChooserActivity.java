@@ -11,15 +11,16 @@
 package es.gob.afirma.android;
 
 import android.app.Activity;
-import android.app.ListActivity;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Environment;
 import android.view.View;
+import android.widget.AdapterView;
 import android.widget.ListView;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.ViewCompat;
 
 import java.io.File;
@@ -31,9 +32,10 @@ import java.util.Locale;
 import es.gob.afirma.R;
 import es.gob.afirma.android.gui.FileArrayAdapter;
 import es.gob.afirma.android.gui.FileOption;
+import es.gob.afirma.android.util.Utils;
 
 /** Actividad Android para la elecci&oacute;n de un fichero en el almacenamiento del dispositivo. */
-public final class 	FileChooserActivity extends ListActivity {
+public final class 	FileChooserActivity extends AppCompatActivity {
 
 	private static final String ES_GOB_AFIRMA = "es.gob.afirma"; //$NON-NLS-1$
 
@@ -50,10 +52,50 @@ public final class 	FileChooserActivity extends ListActivity {
 
 	private String extFilters = null;
 
+	private ListView fileListView;
+
 	@Override
 	public void onCreate(final Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.activity_file_chooser);
+
+		Utils.registerBackPressedCallback(
+				this,
+				new Runnable() {
+					@Override
+					public void run() {
+						if (initialDirectoryName.equals(currentDir.getName())) {
+							setResult(RESULT_CANCELED);
+							finish();
+						} else {
+							currentDir = currentDir.getParentFile();
+							fill(currentDir);
+						}
+					}
+				}
+		);
+
+		fileListView = findViewById(android.R.id.list);
+
+		fileListView.setOnItemClickListener(
+				new AdapterView.OnItemClickListener() {
+					@Override
+					public void onItemClick(AdapterView<?> parent,
+											View view,
+											int position,
+											long id) {
+
+						FileOption item = (FileOption) parent.getItemAtPosition(position);
+
+						if (item.isDirectory()) {
+							currentDir = new File(item.getPath());
+							fill(currentDir);
+						} else {
+							onFileClick(item);
+						}
+					}
+				}
+		);
 
 		// Establecemos los filtros por extension de fichero
 		this.extFilters = getIntent().getExtras().getString("es.gob.afirma.android.exts"); //$NON-NLS-1$
@@ -130,7 +172,7 @@ public final class 	FileChooserActivity extends ListActivity {
 				FileChooserActivity.this,
 				R.layout.array_adapter_file_chooser,
 				dir);
-		setListAdapter(adapter);
+		fileListView.setAdapter(adapter);
 	}
 
 	private static boolean arrayContains(final String key, final String[] array) {
@@ -143,20 +185,6 @@ public final class 	FileChooserActivity extends ListActivity {
 			}
 		}
 		return false;
-	}
-
-	@Override
-	protected void onListItemClick(final ListView l, final View v, final int position, final long id) {
-		super.onListItemClick(l, v, position, id);
-
-		final FileOption item = (FileOption) l.getItemAtPosition(position);
-		if (item.isDirectory()) {
-			this.currentDir = new File(item.getPath());
-			fill(this.currentDir);
-		}
-		else {
-			onFileClick(item);
-		}
 	}
 
 	private void onFileClick(final FileOption o) {
@@ -172,18 +200,6 @@ public final class 	FileChooserActivity extends ListActivity {
 
 		outState.putString(SAVE_INSTANCE_KEY_CURRENT_DIR, this.currentDir.getAbsolutePath());
 		outState.putString(SAVE_INSTANCE_KEY_INITIAL_DIR, this.initialDirectoryName);
-	}
-
-	@Override
-	public void onBackPressed() {
-		if (this.initialDirectoryName.equals(this.currentDir.getName())) {
-			this.setResult(RESULT_CANCELED);
-			finish();
-		}
-		else {
-			this.currentDir = this.currentDir.getParentFile();
-			fill(this.currentDir);
-		}
 	}
 
 	@Override

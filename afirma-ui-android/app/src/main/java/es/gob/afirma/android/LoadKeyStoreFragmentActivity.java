@@ -73,10 +73,6 @@ public class LoadKeyStoreFragmentActivity extends FragmentActivity implements Nf
 
 	public final static String ERROR_PIN_VALIDATION_NFC = "errorPINValidation";
 
-    public final static String ERROR_READING_CARD = "errorReadingCard";
-
-    public final static String ERROR_LOADING_CERTS = "errorLoadingCerts";
-
 	private static final String ACTION_USB_PERMISSION = "es.gob.afirma.android.USB_PERMISSION"; //$NON-NLS-1$
 
 	/** Indica si las claves cargadas se usar&aacute;n s&oacute;lo para autenticaci&oacute;n. */

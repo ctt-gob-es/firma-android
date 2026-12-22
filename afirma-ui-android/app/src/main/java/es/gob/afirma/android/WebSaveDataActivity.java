@@ -19,6 +19,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
@@ -41,6 +42,7 @@ import es.gob.afirma.android.errors.ErrorMapper;
 import es.gob.afirma.android.gui.CustomDialog;
 import es.gob.afirma.android.gui.DownloadFileTask;
 import es.gob.afirma.android.gui.SendDataTask;
+import es.gob.afirma.android.util.Utils;
 import es.gob.afirma.ciphers.ServerCipher;
 import es.gob.afirma.ciphers.ServerCipherFactory;
 import es.gob.afirma.core.ErrorCode;
@@ -70,6 +72,8 @@ public final class WebSaveDataActivity extends FragmentActivity
 
     private ServerCipher serverCipher;
 
+	private OnBackPressedCallback backPressedCallback;
+
 	static {
 		// Instalamos el gestor de descargas que deseamos utilizar en las invocaciones por
 		// protocolo a la aplicacion
@@ -79,6 +83,25 @@ public final class WebSaveDataActivity extends FragmentActivity
 	@Override
 	public void onCreate(@Nullable Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
+
+		backPressedCallback = Utils.registerBackPressedCallback(
+				this,
+				new Runnable() {
+					@Override
+					public void run() {
+						launchError(
+								ErrorManager.ERROR_CANCELLED_OPERATION,
+								false,
+								ErrorCode.Functional.CANCELLED_OPERATION
+						);
+
+						Utils.navigateBack(
+								WebSaveDataActivity.this,
+								backPressedCallback
+						);
+					}
+				}
+		);
 
 		// Si cargamos la actividad desde el carrusel de aplicaciones, redirigimos a la
 		// pantalla principal

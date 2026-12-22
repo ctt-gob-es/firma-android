@@ -8,6 +8,7 @@ import android.view.View;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.appbar.MaterialToolbar;
@@ -16,6 +17,7 @@ import es.gob.afirma.R;
 import es.gob.afirma.android.gui.InsertDataDnieStep1Fragment;
 import es.gob.afirma.android.gui.InsertDataDnieStep2Fragment;
 import es.gob.afirma.android.gui.InsertDataDnieStep3Fragment;
+import es.gob.afirma.android.util.Utils;
 
 public class StepsInsertDataDnieActivity extends AppCompatActivity {
 
@@ -23,17 +25,45 @@ public class StepsInsertDataDnieActivity extends AppCompatActivity {
 
     public static int actualStep;
 
+    private OnBackPressedCallback backPressedCallback;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_steps_sign_dnie);
+
+        backPressedCallback = Utils.registerBackPressedCallback(
+                this,
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        // Se intenta volver a la pantalla de introduccion
+                        if (actualStep == 2) {
+                            actualStep--;
+                            loadStep1(InsertDataDnieStep1Fragment.canValue);
+                            return;
+                        }
+                        // Se intenta volver a la pantalla de PIN
+                        else if (actualStep == 3) {
+                            actualStep--;
+                            loadStep2(InsertDataDnieStep1Fragment.canValue);
+                            return;
+                        }
+
+                        Utils.navigateBack(
+                                StepsInsertDataDnieActivity.this,
+                                backPressedCallback
+                        );
+                    }
+                }
+        );
 
         MaterialToolbar toolbar = this.findViewById(R.id.stepsSignDnieToolbar);
         toolbar.setNavigationContentDescription(getString(R.string.go_back));
         toolbar.setNavigationOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                onBackPressed();
+                getOnBackPressedDispatcher().onBackPressed();
             }
         });
         if (getIntent() != null && getIntent().hasExtra(getString(R.string.extra_smartcard_error))) {
@@ -135,22 +165,6 @@ public class StepsInsertDataDnieActivity extends AppCompatActivity {
                 .beginTransaction()
                 .replace(R.id.step_content, insertDataDnieStep3Fragment)
                 .commit();
-    }
-
-    @Override
-    public void onBackPressed() {
-        // Se intenta volver a la pantalla de introduccion
-        if (actualStep == 2) {
-            actualStep--;
-            loadStep1(InsertDataDnieStep1Fragment.canValue);
-            return;
-        // Se intenta volver a la pantalla de PIN
-        } else if (actualStep == 3) {
-            actualStep--;
-            loadStep2(InsertDataDnieStep1Fragment.canValue);
-            return;
-        }
-        super.onBackPressed();
     }
 
     @Override

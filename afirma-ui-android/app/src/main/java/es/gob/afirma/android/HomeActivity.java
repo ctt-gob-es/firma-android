@@ -11,6 +11,7 @@ import com.google.android.material.appbar.MaterialToolbar;
 
 import es.gob.afirma.R;
 import es.gob.afirma.android.gui.HelpDialog;
+import es.gob.afirma.android.util.Utils;
 
 public class HomeActivity extends AppCompatActivity {
 
@@ -28,6 +29,16 @@ public class HomeActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_home);
+
+        Utils.registerBackPressedCallback(
+                this,
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        finishAffinity();
+                    }
+                }
+        );
 
         MaterialToolbar toolbar = findViewById(R.id.topHomeToolbar);
         toolbar.setLogo(R.drawable.logo_autofirma);
@@ -72,11 +83,6 @@ public class HomeActivity extends AppCompatActivity {
             default:
                 return super.onOptionsItemSelected(item);
         }
-    }
-
-    @Override
-    public void onBackPressed() {
-        finishAffinity();
     }
 
     @Override

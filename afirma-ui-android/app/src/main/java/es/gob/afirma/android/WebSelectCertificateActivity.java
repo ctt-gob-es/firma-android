@@ -21,6 +21,8 @@ import android.security.KeyChainException;
 import android.view.KeyEvent;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
+
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
@@ -43,6 +45,7 @@ import es.gob.afirma.android.gui.CustomDialog;
 import es.gob.afirma.android.gui.DownloadFileTask;
 import es.gob.afirma.android.gui.SendDataTask;
 import es.gob.afirma.android.gui.SendDataTask.SendDataListener;
+import es.gob.afirma.android.util.Utils;
 import es.gob.afirma.ciphers.ServerCipher;
 import es.gob.afirma.ciphers.ServerCipherFactory;
 import es.gob.afirma.core.AOCancelledOperationException;
@@ -75,6 +78,8 @@ public final class WebSelectCertificateActivity extends LoadKeyStoreFragmentActi
 
     private ServerCipher serverCipher;
 
+	private OnBackPressedCallback backPressedCallback;
+
 	CustomDialog getMessageDialog() {
 		return this.messageDialog;
 	}
@@ -93,6 +98,25 @@ public final class WebSelectCertificateActivity extends LoadKeyStoreFragmentActi
 	@Override
 	public void onCreate(final Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
+
+		backPressedCallback = Utils.registerBackPressedCallback(
+				this,
+				new Runnable() {
+					@Override
+					public void run() {
+						launchError(
+								ErrorManager.ERROR_CANCELLED_OPERATION,
+								false,
+								ErrorCode.Functional.CANCELLED_OPERATION
+						);
+
+						Utils.navigateBack(
+								WebSelectCertificateActivity.this,
+								backPressedCallback
+						);
+					}
+				}
+		);
 
 		ksmListener = this;
 
@@ -523,12 +547,6 @@ public final class WebSelectCertificateActivity extends LoadKeyStoreFragmentActi
 			launchError(ErrorManager.ERROR_CANCELLED_OPERATION, false, ErrorCode.Functional.CANCELLED_OPERATION);
 		}
 		return super.onKeyDown(keyCode, event);
-	}
-
-	@Override
-	public void onBackPressed() {
-		launchError(ErrorManager.ERROR_CANCELLED_OPERATION, false, ErrorCode.Functional.CANCELLED_OPERATION);
-		super.onBackPressed();
 	}
 
 	@Override

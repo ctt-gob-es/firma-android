@@ -104,7 +104,7 @@ public class PDFPasswordVisibleSignDialog extends BottomSheetDialog {
 			@Override
 			public void onClick(View view) {
 				hide();
-				pdfPreviewActivity.onBackPressed();
+				pdfPreviewActivity.getOnBackPressedDispatcher().onBackPressed();
 			}
 		});
 

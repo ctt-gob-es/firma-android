@@ -27,7 +27,7 @@ public class SettingsActivity extends AppCompatActivity {
         toolbar.setNavigationOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                onBackPressed();
+                getOnBackPressedDispatcher().onBackPressed();
             }
         });
 
@@ -175,12 +175,6 @@ public class SettingsActivity extends AppCompatActivity {
     @Override
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(LocaleHelper.onAttach(base));
-    }
-
-    @Override
-    public void onBackPressed() {
-        Intent i = new Intent(getBaseContext(), HomeActivity.class);
-        this.startActivity(i);
     }
 
 }

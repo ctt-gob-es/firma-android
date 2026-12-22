@@ -8,6 +8,7 @@ import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
@@ -18,6 +19,7 @@ import androidx.viewpager2.widget.ViewPager2;
 import es.gob.afirma.R;
 import es.gob.afirma.android.gui.ImportCertStep1Fragment;
 import es.gob.afirma.android.gui.ImportCertStep2Fragment;
+import es.gob.afirma.android.util.Utils;
 
 public class CertImportInstructionsActivity extends AppCompatActivity {
 
@@ -37,10 +39,43 @@ public class CertImportInstructionsActivity extends AppCompatActivity {
 
     private int activeStep;
 
+    private OnBackPressedCallback backPressedCallback;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_intro_import_cert);
+
+        backPressedCallback = Utils.registerBackPressedCallback(
+                this,
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        if (viewPager != null) {
+                            if (viewPager.getCurrentItem() == 0) {
+                                Utils.navigateBack(
+                                        CertImportInstructionsActivity.this,
+                                        backPressedCallback
+                                );
+                            } else {
+                                viewPager.setCurrentItem(viewPager.getCurrentItem() - 1);
+                            }
+                        } else {
+                            switch (activeStep) {
+                                case 0:
+                                    Utils.navigateBack(
+                                            CertImportInstructionsActivity.this,
+                                            backPressedCallback
+                                    );
+                                    break;
+                                case 1:
+                                    activateStep1();
+                                    break;
+                            }
+                        }
+                    }
+                }
+        );
 
         // Recuperamos el paso actual en caso de que gire la pantalla
         if (savedInstanceState != null) {
@@ -52,7 +87,7 @@ public class CertImportInstructionsActivity extends AppCompatActivity {
         toolbar.setNavigationOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                onBackPressed();
+                getOnBackPressedDispatcher().onBackPressed();
             }
         });
 
@@ -111,26 +146,6 @@ public class CertImportInstructionsActivity extends AppCompatActivity {
         // Guardamos el paso actual antes de que la Activity se destruya
         super.onSaveInstanceState(outState);
         outState.putInt("activeStep", activeStep);
-    }
-
-    @Override
-    public void onBackPressed() {
-        if (viewPager != null) {
-            if (viewPager.getCurrentItem() == 0) {
-                super.onBackPressed();
-            } else {
-                viewPager.setCurrentItem(viewPager.getCurrentItem() - 1);
-            }
-        } else {
-            switch (activeStep) {
-                case 0:
-                    super.onBackPressed();
-                    break;
-                case 1:
-                    activateStep1();
-                    break;
-            }
-        }
     }
 
     private void activateStep1() {

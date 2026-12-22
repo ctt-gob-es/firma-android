@@ -17,6 +17,7 @@ import es.gob.afirma.android.errors.AppErrorCode;
 import es.gob.afirma.android.errors.ErrorMapper;
 import es.gob.afirma.android.gui.CompatibleDniDialog;
 import es.gob.afirma.android.gui.CustomDialog;
+import es.gob.afirma.android.util.Utils;
 
 public class IntroUseDnieActivity extends FragmentActivity {
 
@@ -27,12 +28,23 @@ public class IntroUseDnieActivity extends FragmentActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_intro_sign_dnie);
 
+        Utils.registerBackPressedCallback(
+                this,
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        setResult(RESULT_CANCELED);
+                        finish();
+                    }
+                }
+        );
+
         MaterialToolbar toolbar = this.findViewById(R.id.introSignDnieToolbar);
         toolbar.setNavigationContentDescription(getString(R.string.go_back));
         toolbar.setNavigationOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                onBackPressed();
+                getOnBackPressedDispatcher().onBackPressed();
             }
         });
 
@@ -123,15 +135,6 @@ public class IntroUseDnieActivity extends FragmentActivity {
             return;
         }
         super.onActivityResult(requestCode, resultCode, data);
-    }
-
-    @Override
-    public void onBackPressed() {
-
-        setResult(RESULT_CANCELED);
-        finish();
-
-        super.onBackPressed();
     }
 
     @Override

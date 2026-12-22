@@ -21,6 +21,8 @@ import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
+
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 
@@ -45,6 +47,18 @@ public class ChooseCertTypeDialog extends BottomSheetDialog {
 		View layout = LayoutInflater.from(context).inflate(R.layout.choose_cert_type_dialog, this.findViewById(R.id.customDialog));
 
 		this.setCancelable(false);
+
+		getOnBackPressedDispatcher().addCallback(
+				new OnBackPressedCallback(true) {
+					@Override
+					public void handleOnBackPressed() {
+						if (ChooseCertTypeDialog.this.listener != null) {
+							ChooseCertTypeDialog.this.listener.certTypeChoosed(-1);
+						}
+						dismiss();
+					}
+				}
+		);
 
 		updateLocale(layout);
 
@@ -107,14 +121,6 @@ public class ChooseCertTypeDialog extends BottomSheetDialog {
 				dismiss();
 			}
 		});
-	}
-	@Override
-	public void onBackPressed() {
-		super.onBackPressed();
-		if (this.listener != null) {
-			this.listener.certTypeChoosed(-1);
-		}
-		dismiss();
 	}
 
 	public void setModeAuthentication(boolean modeAuthentication) {

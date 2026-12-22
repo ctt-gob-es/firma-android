@@ -1,33 +1,90 @@
 package es.gob.afirma.android.util;
 
-import android.annotation.SuppressLint;
-import android.app.Activity;
-import android.content.Context;
-import android.content.pm.ActivityInfo;
-import android.content.res.Configuration;
+import androidx.activity.OnBackPressedCallback;
+import androidx.activity.OnBackPressedDispatcherOwner;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentActivity;
+import androidx.lifecycle.LifecycleOwner;
 
 public class Utils {
 
-    private static Boolean isTabletDevice = null;
+    /**
+     * Registra una accion personalizada para el boton Atras de una Activity.
+     *
+     * @param activity Actividad en la que se registra el callback.
+     * @param action Accion que se ejecutara al pulsar Atras.
+     * @return Callback registrado.
+     */
+    public static OnBackPressedCallback registerBackPressedCallback(
+            OnBackPressedDispatcherOwner activity,
+            Runnable action) {
 
-    public static boolean isTablet(Context context) {
-        int screenLayout = context.getResources().getConfiguration().screenLayout;
-        boolean xlarge = (screenLayout & Configuration.SCREENLAYOUT_SIZE_MASK) == Configuration.SCREENLAYOUT_SIZE_XLARGE;
-        boolean large = (screenLayout & Configuration.SCREENLAYOUT_SIZE_MASK) == Configuration.SCREENLAYOUT_SIZE_LARGE;
-        return xlarge || large;
+        return registerBackPressedCallback(
+                activity,
+                (LifecycleOwner) activity,
+                action
+        );
     }
 
-    @SuppressLint("SourceLockedOrientationActivity")
-    public static void setPortraitSmartphone(Activity activity) {
+    /**
+     * Registra una accion personalizada para el boton Atras de un Fragment.
+     *
+     * @param fragment Fragment en el que se registra el callback.
+     * @param action Accion que se ejecutara al pulsar Atras.
+     * @return Callback registrado.
+     */
+    public static OnBackPressedCallback registerBackPressedCallback(
+            Fragment fragment,
+            Runnable action) {
 
-        if (isTabletDevice == null) {
-            isTabletDevice = isTablet(activity);
-        }
-
-        if (isTabletDevice) {
-            activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR);
-        } else {
-            activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
-        }
+        return registerBackPressedCallback(
+                (OnBackPressedDispatcherOwner) fragment.requireActivity(),
+                fragment.getViewLifecycleOwner(),
+                action
+        );
     }
+
+
+    /**
+     * Registra un callback asociado al ciclo de vida indicado.
+     *  @param owner Propietario del despachador de eventos de retroceso.
+     *  @param lifecycleOwner Propietario del ciclo de vida al que se asocia el callback.
+     *  @param action Acción que se ejecutará al pulsar el botón de retroceso.
+     *  @return Callback registrado para gestionar el evento de retroceso.
+     */
+    private static OnBackPressedCallback registerBackPressedCallback(
+            OnBackPressedDispatcherOwner owner,
+            LifecycleOwner lifecycleOwner,
+            Runnable action) {
+
+        OnBackPressedCallback callback = new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                action.run();
+            }
+        };
+
+        owner.getOnBackPressedDispatcher().addCallback(
+                lifecycleOwner,
+                callback
+        );
+
+        return callback;
+    }
+
+    /**
+     * Ejecuta la navegacion Atras predeterminada de Android,
+     * desactivando previamente el callback personalizado.
+     *
+     * @param activity Actividad desde la que se navega.
+     * @param callback Callback que debe desactivarse.
+     */
+    public static void navigateBack(
+            FragmentActivity activity,
+            OnBackPressedCallback callback) {
+
+        callback.setEnabled(false);
+        activity.getOnBackPressedDispatcher().onBackPressed();
+    }
+
 }

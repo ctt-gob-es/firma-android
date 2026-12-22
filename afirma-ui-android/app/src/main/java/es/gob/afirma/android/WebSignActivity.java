@@ -29,11 +29,11 @@ import android.util.Log;
 import android.view.KeyEvent;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -60,6 +60,7 @@ import es.gob.afirma.android.gui.DownloadFileTask.DownloadDataListener;
 import es.gob.afirma.android.gui.SendDataTask;
 import es.gob.afirma.android.gui.SendDataTask.SendDataListener;
 import es.gob.afirma.android.util.FileUtil;
+import es.gob.afirma.android.util.Utils;
 import es.gob.afirma.ciphers.ServerCipher;
 import es.gob.afirma.ciphers.ServerCipherFactory;
 import es.gob.afirma.core.AOControlledException;
@@ -80,9 +81,6 @@ import static es.gob.afirma.signers.pades.common.PdfExtraParams.VISIBLE_SIGNATUR
 import static es.gob.afirma.signers.pades.common.PdfExtraParams.VISIBLE_SIGNATURE_VALUE_OPTIONAL;
 import static es.gob.afirma.signers.pades.common.PdfExtraParams.VISIBLE_SIGNATURE_VALUE_WANT;
 
-import org.w3c.dom.Document;
-
-import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.ParserConfigurationException;
 
 /** Actividad dedicada a la firma de los datos recibidos en la entrada mediante un certificado
@@ -129,6 +127,8 @@ public final class WebSignActivity extends SignFragmentActivity implements Downl
 
     private ServerCipher serverCipher;
 
+	private OnBackPressedCallback backPressedCallback;
+
 	CustomDialog getMessageDialog() {
 		return this.messageDialog;
 	}
@@ -149,6 +149,25 @@ public final class WebSignActivity extends SignFragmentActivity implements Downl
 	@Override
 	public void onCreate(final Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
+
+		backPressedCallback = Utils.registerBackPressedCallback(
+				this,
+				new Runnable() {
+					@Override
+					public void run() {
+						launchError(
+								ErrorManager.ERROR_CANCELLED_OPERATION,
+								false,
+								ErrorCode.Functional.CANCELLED_OPERATION
+						);
+
+						Utils.navigateBack(
+								WebSignActivity.this,
+								backPressedCallback
+						);
+					}
+				}
+		);
 
 		if (getIntent() == null || getIntent().getData() == null) {
 			Logger.w(ES_GOB_AFIRMA, AppErrorCode.Request.REQUEST_PARAM_NOT_VALID.toString());  //$NON-NLS-1$
@@ -1037,12 +1056,6 @@ public final class WebSignActivity extends SignFragmentActivity implements Downl
 			launchError(ErrorManager.ERROR_CANCELLED_OPERATION, false, ErrorCode.Functional.CANCELLED_OPERATION);
 		}
 		return super.onKeyDown(keyCode, event);
-	}
-
-	@Override
-	public void onBackPressed() {
-		launchError(ErrorManager.ERROR_CANCELLED_OPERATION, false, ErrorCode.Functional.CANCELLED_OPERATION);
-		super.onBackPressed();
 	}
 
 	@Override

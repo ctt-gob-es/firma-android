@@ -31,8 +31,4 @@ public class IntroScreenActivity extends AppCompatActivity {
 
     }
 
-    @Override
-    public void onBackPressed() {
-        // No hace nada
-    }
 }

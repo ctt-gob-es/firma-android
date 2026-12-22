@@ -21,6 +21,8 @@ import android.util.Log;
 import android.view.KeyEvent;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
+
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.net.URL;
@@ -46,6 +48,7 @@ import es.gob.afirma.android.gui.CustomDialog;
 import es.gob.afirma.android.gui.DownloadFileTask;
 import es.gob.afirma.android.gui.SendDataTask;
 import es.gob.afirma.android.gui.SendDataTask.SendDataListener;
+import es.gob.afirma.android.util.Utils;
 import es.gob.afirma.ciphers.ServerCipher;
 import es.gob.afirma.ciphers.ServerCipherFactory;
 import es.gob.afirma.core.AOCancelledOperationException;
@@ -76,6 +79,9 @@ public final class WebSignBatchActivity extends SignBatchFragmentActivity
 	private static final String DEFAULT_URL_ENCODING = "UTF-8"; //$NON-NLS-1$
 
 	private CustomDialog messageDialog;
+
+	private OnBackPressedCallback backPressedCallback;
+
 	CustomDialog getMessageDialog() {
 		return this.messageDialog;
 	}
@@ -110,6 +116,25 @@ public final class WebSignBatchActivity extends SignBatchFragmentActivity
 	@Override
 	public void onCreate(final Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
+
+		backPressedCallback = Utils.registerBackPressedCallback(
+				this,
+				new Runnable() {
+					@Override
+					public void run() {
+						launchError(
+								ErrorManager.ERROR_CANCELLED_OPERATION,
+								false,
+								ErrorCode.Functional.CANCELLED_OPERATION
+						);
+
+						Utils.navigateBack(
+								WebSignBatchActivity.this,
+								backPressedCallback
+						);
+					}
+				}
+		);
 
 		if (getIntent() == null || getIntent().getData() == null) {
 			Logger.w(ES_GOB_AFIRMA, AppErrorCode.Request.REQUEST_PARAM_NOT_VALID.toString());  //$NON-NLS-1$
@@ -651,12 +676,6 @@ public final class WebSignBatchActivity extends SignBatchFragmentActivity
 			launchError(ErrorManager.ERROR_CANCELLED_OPERATION, false, ErrorCode.Functional.CANCELLED_OPERATION);
 		}
 		return super.onKeyDown(keyCode, event);
-	}
-
-	@Override
-	public void onBackPressed() {
-		launchError(ErrorManager.ERROR_CANCELLED_OPERATION, false, ErrorCode.Functional.CANCELLED_OPERATION);
-		super.onBackPressed();
 	}
 
 	@Override
