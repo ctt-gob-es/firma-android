@@ -1,6 +1,7 @@
 package es.gob.afirma.android;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.accessibility.AccessibilityEvent;
@@ -68,16 +69,20 @@ public class FaqActivity extends AppCompatActivity {
         faqRecycler.setLayoutManager(layoutManager);
         faqRecycler.setAdapter(adapter);
         faqRecycler.setFocusable(true);
-        faqRecycler.setFocusableInTouchMode(true);
     }
 
     private void setupToolbar() {
-        toolbar.setNavigationOnClickListener(v -> finish());
         toolbar.setNavigationContentDescription(getString(R.string.go_back));
+        toolbar.setNavigationOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+                getOnBackPressedDispatcher().onBackPressed();
+            }
+        });
 
         if (navButton != null) {
             navButton.setFocusable(true);
-            navButton.setFocusableInTouchMode(true);
 
             navButton.setOnKeyListener((v, keyCode, event) -> {
                 if (event.getAction() != KeyEvent.ACTION_DOWN) return false;
