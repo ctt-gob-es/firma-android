@@ -30,6 +30,7 @@ public class LanguageActivity extends AppCompatActivity {
         toolbar.setNavigationOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+
                 getOnBackPressedDispatcher().onBackPressed();
             }
         });
@@ -87,11 +88,5 @@ public class LanguageActivity extends AppCompatActivity {
     @Override
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(LocaleHelper.onAttach(base));
-    }
-
-    @Override
-    public void onBackPressed() {
-        Intent i = new Intent(this, SettingsActivity.class);
-        this.startActivity(i);
     }
 }

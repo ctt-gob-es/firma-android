@@ -25,10 +25,14 @@ public class HomeActivity extends AppCompatActivity {
 
     private final static String ERROR_MESSAGE_PARAM = "errorMessage"; //$NON-NLS-1$
 
+    private String currentLocale = null;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_home);
+
+        this.currentLocale = LocaleHelper.getPersistedData(this);
 
         Utils.registerBackPressedCallback(
                 this,
@@ -90,4 +94,12 @@ public class HomeActivity extends AppCompatActivity {
         super.attachBaseContext(LocaleHelper.onAttach(base));
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        String locale = LocaleHelper.getPersistedData(this);
+        if (locale != null && this.currentLocale != null && !locale.equals(this.currentLocale)) {
+            recreate();
+        }
+    }
 }

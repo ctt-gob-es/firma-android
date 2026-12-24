@@ -17,10 +17,14 @@ import es.gob.afirma.android.gui.AppConfig;
 
 public class SettingsActivity extends AppCompatActivity {
 
+    private String currentLocale = null;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
+
+        this.currentLocale = LocaleHelper.getPersistedData(this);
 
         MaterialToolbar toolbar = findViewById(R.id.settingsToolbar);
         toolbar.setNavigationContentDescription(getString(R.string.go_back));
@@ -177,4 +181,12 @@ public class SettingsActivity extends AppCompatActivity {
         super.attachBaseContext(LocaleHelper.onAttach(base));
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        String locale = LocaleHelper.getPersistedData(this);
+        if (locale != null && this.currentLocale != null && !locale.equals(this.currentLocale)) {
+            recreate();
+        }
+    }
 }
